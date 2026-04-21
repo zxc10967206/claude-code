@@ -33,6 +33,7 @@ export { xpForLevel, levelFromXp, xpToNextLevel } from './data/xpTable'
 export { SPECIES_NAMES, SPECIES_I18N, SPECIES_PERSONALITY } from './data/names'
 export { getNextEvolution, EVOLUTION_CHAINS } from './data/evolution'
 export { ALL_NATURE_NAMES, randomNature, getNatureEffect } from './data/nature'
+export { gen as pkmnGen, getSpecies as getPkmnSpecies, getMove as getPkmnMove, getAbility as getPkmnAbility, getType as getPkmnType, mapBaseStats, mapGenderRatio } from './data/pkmn'
 
 // Core
 export { generateCreature, calculateStats, getCreatureName, recalculateLevel, getActiveCreature, getTotalEV } from './core/creature'
