@@ -55,8 +55,9 @@ export function PokedexView({ buddyData }: PokedexViewProps) {
 						const species = getSpeciesData(speciesId)
 						const entry = dexMap.get(speciesId)
 						const discovered = !!entry
-						const isActive = buddyData.activeCreatureId
-							? buddyData.creatures.some((c) => c.id === buddyData.activeCreatureId && c.speciesId === speciesId)
+						const activeId = buddyData.party[0]
+						const isActive = activeId
+							? buddyData.creatures.some((c) => c.id === activeId && c.speciesId === speciesId)
 							: false
 						const nextEvo = getNextEvolution(speciesId)
 

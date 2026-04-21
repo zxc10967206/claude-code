@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import type { Creature, SpeciesId, StatName, StatsResult } from '../types'
-import { STAT_NAMES } from '../types'
+import { STAT_NAMES, EMPTY_MOVE } from '../types'
 import { getSpeciesData } from '../data/species'
 import { determineGender } from './gender'
 import { levelFromXp } from '../data/xpTable'
+import { randomNature, getNatureEffect } from '../data/nature'
 
 /**
  * Generate a new creature of the given species.
@@ -28,11 +29,16 @@ export function generateCreature(speciesId: SpeciesId, seed?: number): Creature 
 		level: 1,
 		xp: 0,
 		totalXp: 0,
+		nature: randomNature(),
+		isShiny,
 		ev: { hp: 0, attack: 0, defense: 0, spAtk: 0, spDef: 0, speed: 0 },
 		iv,
+		moves: [EMPTY_MOVE, EMPTY_MOVE, EMPTY_MOVE, EMPTY_MOVE],
+		ability: '',           // Phase 1 will fill with @pkmn/sim
+		heldItem: null,
 		friendship: species.baseHappiness,
-		isShiny,
 		hatchedAt: Date.now(),
+		pokeball: 'pokeball',
 	}
 }
 
@@ -55,7 +61,12 @@ export function calculateStats(creature: Creature): StatsResult {
 		if (stat === 'hp') {
 			result[stat] = raw + level + 10
 		} else {
-			result[stat] = raw + 5
+			let value = raw + 5
+			// Apply nature modifier (±10%)
+			const effect = getNatureEffect(creature.nature)
+			if (effect.plus === stat) value = Math.floor(value * 1.1)
+			else if (effect.minus === stat) value = Math.floor(value * 0.9)
+			result[stat] = value
 		}
 	}
 
@@ -84,10 +95,10 @@ export function recalculateLevel(creature: Creature): Creature {
 
 /**
  * Get the active creature from buddy data.
- * Reads from party[0] (new) with fallback to activeCreatureId (legacy).
+ * Reads from party[0].
  */
-export function getActiveCreature(buddyData: { party?: (string | null)[]; activeCreatureId?: string | null; creatures: Creature[] }): Creature | null {
-	const activeId = buddyData.party?.[0] ?? buddyData.activeCreatureId ?? null
+export function getActiveCreature(buddyData: { party?: (string | null)[]; creatures: Creature[] }): Creature | null {
+	const activeId = buddyData.party?.[0] ?? null
 	if (!activeId) return null
 	return buddyData.creatures.find((c) => c.id === activeId) ?? null
 }

@@ -7,6 +7,14 @@ export type {
 	EvolutionCondition,
 	GrowthRate,
 	SpeciesData,
+	NatureStat,
+	NatureName,
+	NatureEffect,
+	MoveSlot,
+	ItemId,
+	BagEntry,
+	Bag,
+	PCBox,
 	Creature,
 	Egg,
 	DexEntry,
@@ -16,7 +24,7 @@ export type {
 	SpriteCache,
 	AnimMode,
 } from './types'
-export { STAT_NAMES, STAT_LABELS, ALL_SPECIES_IDS } from './types'
+export { STAT_NAMES, STAT_LABELS, ALL_SPECIES_IDS, NATURES, EMPTY_MOVE } from './types'
 
 // Data
 export { SPECIES_DATA, DEX_TO_SPECIES, getSpeciesData, getAllSpeciesData, ensureSpeciesData, refreshAllSpeciesData } from './data/species'
@@ -24,6 +32,7 @@ export { DEFAULT_EV_MAPPING, getEVForTool, MAX_EV_PER_STAT, MAX_EV_TOTAL } from 
 export { xpForLevel, levelFromXp, xpToNextLevel } from './data/xpTable'
 export { SPECIES_NAMES, SPECIES_I18N, SPECIES_PERSONALITY } from './data/names'
 export { getNextEvolution, EVOLUTION_CHAINS } from './data/evolution'
+export { ALL_NATURE_NAMES, randomNature, getNatureEffect } from './data/nature'
 
 // Core
 export { generateCreature, calculateStats, getCreatureName, recalculateLevel, getActiveCreature, getTotalEV } from './core/creature'
@@ -32,7 +41,7 @@ export { awardXP, getXpProgress } from './core/experience'
 export { awardEV, awardTurnEV, getEVSummary, resetEVCooldowns } from './core/effort'
 export { checkEvolution, evolve, canEvolveFurther } from './core/evolution'
 export { checkEggEligibility, generateEgg, advanceEggSteps, isEggReadyToHatch, hatchEgg, EGG_REQUIRED_DAYS } from './core/egg'
-export { loadBuddyData, saveBuddyData, getDefaultBuddyData, migrateFromLegacy, updateDailyStats, incrementTurns, addToParty, removeFromParty, swapPartySlots, setActivePartyMember } from './core/storage'
+export { loadBuddyData, saveBuddyData, getDefaultBuddyData, migrateFromLegacy, updateDailyStats, incrementTurns, addToParty, removeFromParty, swapPartySlots, setActivePartyMember, depositToBox, withdrawFromBox, moveInBox, renameBox, findCreatureLocation, releaseCreature, getTotalCreatureCount, getAllCreatureIds, addItemToBag, removeItemFromBag, getItemCount } from './core/storage'
 export { loadSprite, fetchAndCacheSprite, getSpeciesDisplay } from './core/spriteCache'
 
 // Sprites

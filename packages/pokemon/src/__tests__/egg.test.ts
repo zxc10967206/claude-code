@@ -6,17 +6,24 @@ import { generateCreature } from '../core/creature'
 function makeBuddyData(overrides: Partial<BuddyData['stats']> = {}): BuddyData {
 	const creature = generateCreature('bulbasaur')
 	return {
-		version: 1,
+		version: 2,
 		party: [creature.id, null, null, null, null, null],
+		boxes: Array.from({ length: 8 }, (_, i) => ({
+			name: `Box ${i + 1}`,
+			slots: new Array(30).fill(null),
+		})),
 		creatures: [creature],
 		eggs: [],
 		dex: [{ speciesId: 'bulbasaur', discoveredAt: Date.now(), caughtCount: 1, bestLevel: 1 }],
+		bag: { items: [] },
 		stats: {
 			totalTurns: 50,
 			consecutiveDays: 7,
 			lastActiveDate: new Date().toISOString().split('T')[0],
 			totalEggsObtained: 0,
 			totalEvolutions: 0,
+			battlesWon: 0,
+			battlesLost: 0,
 			...overrides,
 		},
 	}
@@ -35,7 +42,7 @@ describe('checkEggEligibility', () => {
 	})
 
 	test('not eligible with low consecutive days', () => {
-		const data = makeBuddyData({ consecutiveDays: 3 })
+		const data = makeBuddyData({ consecutiveDays: 2 })
 		expect(checkEggEligibility(data)).toBe(false)
 	})
 
