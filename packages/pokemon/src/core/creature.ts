@@ -1,10 +1,11 @@
 import { randomUUID } from 'node:crypto'
 import type { Creature, SpeciesId, StatName, StatsResult } from '../types'
-import { STAT_NAMES, EMPTY_MOVE } from '../types'
+import { STAT_NAMES } from '../types'
 import { getSpeciesData } from '../data/species'
 import { determineGender } from './gender'
 import { levelFromXp } from '../data/xpTable'
 import { randomNature, getNatureEffect } from '../data/nature'
+import { getDefaultMoveset, getDefaultAbility } from '../data/learnsets'
 
 /**
  * Generate a new creature of the given species.
@@ -33,8 +34,8 @@ export function generateCreature(speciesId: SpeciesId, seed?: number): Creature 
 		isShiny,
 		ev: { hp: 0, attack: 0, defense: 0, spAtk: 0, spDef: 0, speed: 0 },
 		iv,
-		moves: [EMPTY_MOVE, EMPTY_MOVE, EMPTY_MOVE, EMPTY_MOVE],
-		ability: '',           // Phase 1 will fill with @pkmn/sim
+		moves: getDefaultMoveset(speciesId, 1),
+		ability: getDefaultAbility(speciesId),
 		heldItem: null,
 		friendship: species.baseHappiness,
 		hatchedAt: Date.now(),

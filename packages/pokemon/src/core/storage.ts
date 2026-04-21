@@ -6,6 +6,7 @@ import { ALL_SPECIES_IDS, EMPTY_MOVE } from '../types'
 import { generateCreature } from './creature'
 import { getSpeciesData } from '../data/species'
 import { randomNature } from '../data/nature'
+import { getDefaultMoveset, getDefaultAbility } from '../data/learnsets'
 
 const BUDDY_DATA_PATH = join(homedir(), '.claude', 'buddy-data.json')
 const BUDDY_SPRITES_DIR = join(homedir(), '.claude', 'buddy-sprites')
@@ -171,9 +172,9 @@ export function migrateFromLegacy(
 function migrateData(data: Record<string, unknown>): BuddyData {
 	const version = data.version as number | undefined
 
-	// If already v2, return as-is
+	// If already v2, backfill empty moves/ability and return
 	if (version === 2) {
-		return data as unknown as BuddyData
+		return backfillCreatureData(data as unknown as BuddyData)
 	}
 
 	// v1 → v2 migration
@@ -238,15 +239,21 @@ function migrateV1ToV2(old: BuddyDataV1): BuddyData {
 		}
 	}
 
-	// Migrate creatures — add new v2 fields
-	const creatures = old.creatures.map((c): Creature => ({
-		...c,
-		nature: c.nature ?? randomNature(),
-		moves: c.moves ?? [EMPTY_MOVE, EMPTY_MOVE, EMPTY_MOVE, EMPTY_MOVE],
-		ability: (c as Record<string, unknown>).ability as string | undefined ?? '',
-		heldItem: (c as Record<string, unknown>).heldItem as string | null | undefined ?? null,
-		pokeball: (c as Record<string, unknown>).pokeball as string | undefined ?? 'pokeball',
-	}))
+	// Migrate creatures — add new v2 fields with real data
+	const creatures = old.creatures.map((c): Creature => {
+		const moves = c.moves ?? [EMPTY_MOVE, EMPTY_MOVE, EMPTY_MOVE, EMPTY_MOVE]
+		const hasEmptyMoves = moves.every(m => m.id === '')
+		const ability = (c as Record<string, unknown>).ability as string | undefined ?? c.ability
+
+		return {
+			...c,
+			nature: c.nature ?? randomNature(),
+			moves: hasEmptyMoves ? getDefaultMoveset(c.speciesId, c.level) : moves,
+			ability: ability || getDefaultAbility(c.speciesId),
+			heldItem: (c as Record<string, unknown>).heldItem as string | null | undefined ?? c.heldItem ?? null,
+			pokeball: (c as Record<string, unknown>).pokeball as string | undefined ?? c.pokeball ?? 'pokeball',
+		}
+	})
 
 	return {
 		version: 2,
@@ -567,4 +574,28 @@ export function removeItemFromBag(data: BuddyData, itemId: ItemId, count = 1): {
  */
 export function getItemCount(data: BuddyData, itemId: ItemId): number {
 	return data.bag.items.find(e => e.id === itemId)?.count ?? 0
+}
+
+/**
+ * Backfill empty moves/ability fields in existing v2 data.
+ * This handles data migrated from v1 with empty slots that now have real data available.
+ */
+function backfillCreatureData(data: BuddyData): BuddyData {
+	let needsUpdate = false
+
+	const creatures = data.creatures.map((c): Creature => {
+		const hasEmptyMoves = c.moves.every(m => m.id === '')
+		const hasEmptyAbility = !c.ability
+
+		if (!hasEmptyMoves && !hasEmptyAbility) return c
+
+		needsUpdate = true
+		return {
+			...c,
+			moves: hasEmptyMoves ? getDefaultMoveset(c.speciesId, c.level) : c.moves,
+			ability: hasEmptyAbility ? getDefaultAbility(c.speciesId) : c.ability,
+		}
+	})
+
+	return needsUpdate ? { ...data, creatures } : data
 }
