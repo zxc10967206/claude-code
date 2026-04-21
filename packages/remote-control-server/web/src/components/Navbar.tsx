@@ -1,6 +1,7 @@
 import { cn } from "../lib/utils";
+import { useI18n } from "../lib/i18n-context";
 import { ThemeToggle } from "../../components/ui/theme-toggle";
-import { ChevronLeft, LayoutGrid, UserPlus, KeyRound } from "lucide-react";
+import { ChevronLeft, LayoutGrid, UserPlus, KeyRound, Languages } from "lucide-react";
 
 interface NavbarProps {
   onIdentityClick: () => void;
@@ -11,6 +12,12 @@ interface NavbarProps {
 }
 
 export function Navbar({ onIdentityClick, onTokenClick, activeTokenLabel, sessionTitle, onBack }: NavbarProps) {
+  const { t, language, setLanguage } = useI18n();
+
+  const toggleLanguage = () => {
+    setLanguage(language === 'zh' ? 'en' : 'zh');
+  };
+
   return (
     <nav className="sticky top-0 z-40 border-b border-border bg-surface-1/80 backdrop-blur-md">
       <div className="mx-auto flex h-11 sm:h-12 max-w-5xl items-center justify-between px-3 sm:px-4">
@@ -23,7 +30,7 @@ export function Navbar({ onIdentityClick, onTokenClick, activeTokenLabel, sessio
               className="flex items-center gap-1 text-sm text-text-muted hover:text-text-primary transition-colors flex-shrink-0"
             >
               <ChevronLeft className="h-4 w-4" />
-              <span className="hidden sm:inline">Dashboard</span>
+              <span className="hidden sm:inline">{t('dashboard')}</span>
             </button>
             <span className="text-text-muted/40">/</span>
             <span className="text-sm font-display font-medium text-text-primary truncate">{sessionTitle}</span>
@@ -38,7 +45,7 @@ export function Navbar({ onIdentityClick, onTokenClick, activeTokenLabel, sessio
                 fill="var(--color-brand)"
               />
             </svg>
-            <span className="hidden sm:inline">Remote Control</span>
+            <span className="hidden sm:inline">{t('remoteControl')}</span>
           </a>
         )}
         <div className="flex items-center gap-0.5 sm:gap-1">
@@ -46,13 +53,21 @@ export function Navbar({ onIdentityClick, onTokenClick, activeTokenLabel, sessio
             <a
               href="/code/"
               className="flex items-center gap-1 rounded-md px-2 sm:px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-2 hover:text-text-primary no-underline transition-colors"
-              title="Dashboard"
+              title={t('dashboard')}
             >
               <LayoutGrid className="h-4 w-4" />
-              <span className="hidden sm:inline">Dashboard</span>
+              <span className="hidden sm:inline">{t('dashboard')}</span>
             </a>
           )}
           <ThemeToggle />
+          <button
+            onClick={toggleLanguage}
+            className="flex items-center gap-1 rounded-md px-2 sm:px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-2 hover:text-text-primary transition-colors"
+            title={language === 'zh' ? 'Switch to English' : '切换到中文'}
+          >
+            <Languages className="h-4 w-4" />
+            <span className="hidden sm:inline">{language === 'zh' ? 'EN' : '中文'}</span>
+          </button>
           <button
             onClick={onTokenClick}
             className={cn(
@@ -61,18 +76,18 @@ export function Navbar({ onIdentityClick, onTokenClick, activeTokenLabel, sessio
                 ? "bg-brand/10 text-brand hover:bg-brand/20"
                 : "text-text-secondary hover:bg-surface-2 hover:text-text-primary"
             )}
-            title="Token Manager"
+            title={t('tokenManager')}
           >
             <KeyRound className="h-4 w-4" />
-            <span className="hidden sm:inline max-w-24 truncate">{activeTokenLabel || "No Token"}</span>
+            <span className="hidden sm:inline max-w-24 truncate">{activeTokenLabel || t('noToken')}</span>
           </button>
           <button
             onClick={onIdentityClick}
             className="flex items-center gap-1 rounded-md px-2 sm:px-3 py-1.5 text-sm text-text-secondary hover:bg-surface-2 hover:text-text-primary transition-colors"
-            title="Identity & QR"
+            title={t('identity')}
           >
             <UserPlus className="h-4 w-4" />
-            <span className="hidden sm:inline">Identity</span>
+            <span className="hidden sm:inline">{t('identity')}</span>
           </button>
         </div>
       </div>

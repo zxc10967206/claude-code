@@ -4,12 +4,14 @@ import type { Session, Environment } from "../types";
 import { EnvironmentList } from "../components/EnvironmentList";
 import { SessionList } from "../components/SessionList";
 import { NewSessionDialog } from "../components/NewSessionDialog";
+import { useI18n } from "../lib/i18n-context";
 
 interface DashboardProps {
   onNavigateSession: (sessionId: string) => void;
 }
 
 export function Dashboard({ onNavigateSession }: DashboardProps) {
+  const { t } = useI18n();
   const [sessions, setSessions] = useState<Session[]>([]);
   const [environments, setEnvironments] = useState<Environment[]>([]);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -46,22 +48,22 @@ export function Dashboard({ onNavigateSession }: DashboardProps) {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-8">
-      <h1 className="sr-only">Dashboard</h1>
+      <h1 className="sr-only">{t('dashboard')}</h1>
       {/* Environments */}
       <section className="mb-10">
-        <h2 className="mb-4 font-display text-lg font-semibold text-text-primary">Environments</h2>
+        <h2 className="mb-4 font-display text-lg font-semibold text-text-primary">{t('environments')}</h2>
         <EnvironmentList environments={environments} onSelectEnvironment={handleSelectEnvironment} />
       </section>
 
       {/* Sessions */}
       <section>
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="font-display text-lg font-semibold text-text-primary">Sessions</h2>
+          <h2 className="font-display text-lg font-semibold text-text-primary">{t('sessions')}</h2>
           <button
             onClick={() => setDialogOpen(true)}
             className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:bg-brand-light transition-colors"
           >
-            + New Session
+            + {t('newSession')}
           </button>
         </div>
         <SessionList sessions={sessions} onSelect={handleSelectSession} />

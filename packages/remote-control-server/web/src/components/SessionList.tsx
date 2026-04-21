@@ -1,6 +1,7 @@
 import type { Session } from "../types";
 import { StatusBadge } from "./Navbar";
 import { esc, formatTime } from "../lib/utils";
+import { useI18n } from "../lib/i18n-context";
 
 interface SessionListProps {
   sessions: Session[];
@@ -8,10 +9,12 @@ interface SessionListProps {
 }
 
 export function SessionList({ sessions, onSelect }: SessionListProps) {
+  const { t } = useI18n();
+
   if (!sessions || sessions.length === 0) {
     return (
       <div className="rounded-xl border border-border bg-surface-1 p-8 text-center text-text-muted">
-        No sessions
+        {t('noSessions')}
       </div>
     );
   }
